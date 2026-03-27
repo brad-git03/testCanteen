@@ -1,7 +1,10 @@
 const { Pool } = require('pg');
 
 // Uses environment variables for DB authentication (.env)
-const pool = new Pool();
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL || `postgres://${process.env.PGUSER}:${process.env.PGPASSWORD}@${process.env.PGHOST}:${process.env.PGPORT}/${process.env.PGDATABASE}`,
+    ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false
+});
 
 // 🛠️ THE FIX: Auto-initialize the table on startup.
 // This guarantees the table exists in the exact database Node is connected to.
