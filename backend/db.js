@@ -1,13 +1,13 @@
 const { Pool } = require('pg');
 
-// Uses environment variables for DB authentication (.env)
+// 🛠️ THE FIX: Render requires SSL for PostgreSQL connections.
 const pool = new Pool({
-    connectionString: process.env.DATABASE_URL || `postgres://${process.env.PGUSER}:${process.env.PGPASSWORD}@${process.env.PGHOST}:${process.env.PGPORT}/${process.env.PGDATABASE}`,
-    ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false 
+    }
 });
 
-// 🛠️ THE FIX: Auto-initialize the table on startup.
-// This guarantees the table exists in the exact database Node is connected to.
 async function initDB() {
     try {
         await pool.query(`
@@ -23,11 +23,11 @@ async function initDB() {
         `);
         console.log("✅ Database initialized: 'feedbacks' table is ready.");
     } catch (err) {
-        console.error("❌ Failed to create table. Check your .env credentials:", err.message);
+        // This will now show you the SPECIFIC error in Render Logs
+        console.error("❌ DB Init Failed:", err.message);
     }
 }
 
-// Run the initialization immediately
 initDB();
 
 async function addFeedback({ customer_name, rating, comment, signature, public_key }) {
